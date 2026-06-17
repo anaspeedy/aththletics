@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Athlete Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div id="screen-today" class="screen">
+    <header class="header"><span class="logo">🏔️ Athlete Hub</span><span class="date-badge" id="header-date">...</span></header>
+    <div class="card ai-card"><div class="card-label">🤖 ИИ-БРИФИНГ</div><p id="ai-text">Загрузка...</p></div>
+    <div class="grid-2">
+      <div class="metric" onclick="openModal('sleep')"><span class="metric-emoji">😴</span><span class="metric-val" id="val-sleep">--</span><span class="metric-lbl">Сон, часов</span></div>
+      <div class="metric" onclick="openModal('weight')"><span class="metric-emoji">⚖️</span><span class="metric-val" id="val-weight">--</span><span class="metric-lbl">Вес, кг</span></div>
+    </div>
+    <!-- Погода -->
+    <div class="card" id="weather-card" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="weather-icon" style="font-size:32px;"></span>
+        <div>
+          <span id="weather-temp" style="font-size:18px;font-weight:700;"></span>
+          <span id="weather-desc" style="font-size:12px;color:#888;display:block;"></span>
+        </div>
+        <button class="btn-sm" style="margin-left:auto;" onclick="updateWeatherWater()">🔄</button>
+      </div>
+    </div>
+    <div class="card water-card">
+      <div class="water-header"><span class="card-label">💧 ВОДА</span><span class="water-goal" id="water-goal-text">Норма: 2500 мл</span></div>
+      <div class="water-progress-container"><div class="water-progress" id="water-progress"></div><div class="water-info"><span class="water-current" id="water-current">0 мл</span><span class="water-percent" id="water-percent">0%</span></div></div>
+      <div class="water-glasses" id="water-glasses"></div>
+      <div class="water-buttons">
+        <button class="water-btn" onclick="addWater(100)">+100 мл</button>
+        <button class="water-btn" onclick="addWater(250)">+250 мл</button>
+        <button class="water-btn" onclick="addWater(500)">+500 мл</button>
+        <button class="water-btn water-btn-reset" onclick="resetWater()">Сброс</button>
+      </div>
+    </div>
+    <div class="card" id="today-workouts-card"><div class="card-label">🗓️ ТРЕНИРОВКИ НА СЕГОДНЯ</div><div id="today-workouts-list"><p class="muted">План не загружен</p></div></div>
+    <div class="card" onclick="openModal('knee')"><div class="card-label">🦵 КОЛЕНО</div><div class="knee-row"><span class="knee-value" id="val-knee">--/10</span><span class="knee-status" id="knee-status"></span></div></div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="switchTab('nutrition')">🍽️ Записать еду</button>
+      <button class="btn-secondary" onclick="switchTab('workouts')">🏋️ Тренировки</button>
+    </div>
+    <div class="card"><input type="text" class="input" id="quick-note" placeholder="📝 Быстрая заметка..."><button class="btn-sm" onclick="saveNote()">Сохранить</button></div>
+  </div>
+
+  <!-- ПИТАНИЕ -->
+  <div id="screen-nutrition" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('today')">←</button><h1>🥗 Питание</h1><span></span></header>
+    <div class="card"><div class="card-label">📊 КБЖУ ЗА СЕГОДНЯ</div>
+      <div class="macros-row">
+        <div class="macro-item"><span class="macro-val" id="nutr-cals">0</span><span class="macro-lbl">ккал</span></div>
+        <div class="macro-item"><span class="macro-val" id="nutr-protein">0</span><span class="macro-lbl">Белки, г</span></div>
+        <div class="macro-item"><span class="macro-val" id="nutr-carbs">0</span><span class="macro-lbl">Углеводы, г</span></div>
+        <div class="macro-item"><span class="macro-val" id="nutr-fat">0</span><span class="macro-lbl">Жиры, г</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-label">📝 ПРИЁМЫ ПИЩИ</div><div id="meals-list"><p class="muted">Сегодня ещё не записано</p></div>
+
+
+<button class="btn-primary" style="width:100%;margin-top:10px;" onclick="openMealModal()">+ Добавить приём пищи</button>
+    </div>
+  </div>
+
+  <!-- ТРЕНИРОВКИ -->
+  <div id="screen-workouts" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('today')">←</button><h1>🏋️ Тренировки</h1><span></span></header>
+    <div class="card"><div class="week-selector" id="week-selector"></div></div>
+    <div class="card" style="margin-bottom:10px;">
+      <label class="checkbox-label"><input type="checkbox" id="rest-day-check" onchange="toggleRestDay()"> 🛌 Выходной (тренировок нет)</label>
+    </div>
+    <div id="workouts-container"></div>
+    <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveTrainingPlan()">💾 Сохранить план</button>
+  </div>
+
+  <!-- АНАЛИТИКА -->
+  <div id="screen-analytics" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('today')">←</button><h1>📊 Аналитика</h1><span></span></header>
+    <div class="card"><div class="card-label">⚖️ ВЕС ЗА 30 ДНЕЙ</div><canvas id="weightChart" height="180"></canvas></div>
+    <div class="card"><div class="card-label">📊 СТАТИСТИКА ЗА НЕДЕЛЮ</div>
+      <div class="stats-grid" id="weekly-stats">
+        <div class="stat-item"><span class="stat-val" id="stat-workouts">--</span><span class="stat-lbl">Тренировок</span></div>
+        <div class="stat-item"><span class="stat-val" id="stat-avg-feeling">--</span><span class="stat-lbl">Самочувствие ДО</span></div>
+        <div class="stat-item"><span class="stat-val" id="stat-avg-sleep">--</span><span class="stat-lbl">Самочувствие ПОСЛЕ</span></div>
+        <div class="stat-item"><span class="stat-val" id="stat-avg-water">--</span><span class="stat-lbl">Выложилась</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-label">🏋️ ПРОГРЕСС ПО УПРАЖНЕНИЯМ</div><div id="exercise-progress"><p class="muted">Нет данных</p></div></div>
+  </div>
+
+  <!-- ПРОФИЛЬ -->
+  <div id="screen-profile" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('today')">←</button><h1>👤 Профиль</h1><span></span></header>
+    <div class="card"><div class="card-label">ОСНОВНЫЕ ДАННЫЕ</div>
+      <div class="form-group"><label class="form-label">Вес (кг)</label><input class="input" type="number" step="0.1" id="prof-weight" placeholder="78.2"></div>
+      <div class="form-group"><label class="form-label">Рост (см)</label><input class="input" type="number" id="prof-height" placeholder="170"></div>
+      <div class="form-group"><label class="form-label">Целевой вес (кг)</label><input class="input" type="number" step="0.1" id="prof-goal-weight" placeholder="70"></div>
+    </div>
+    <div class="card"><div class="card-label">ЦЕЛЬ</div>
+      <div class="goal-selector">
+        <button class="goal-btn" data-goal="weight_loss" onclick="selectGoal('weight_loss',this)">🔥 Похудение</button>
+        <button class="goal-btn" data-goal="muscle_gain" onclick="selectGoal('muscle_gain',this)">💪 Набор</button>
+        <button class="goal-btn" data-goal="support" onclick="selectGoal('support',this)">⚖️ Поддержание</button>
+      </div>
+    </div>
+    <div class="card"><div class="card-label">ОСОБЕННОСТИ</div><label class="checkbox-label"><input type="checkbox" id="prof-knee" checked> 🦵 Проблемы с коленом</label></div>
+    <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveProfile()">💾 Сохранить</button>
+    <div class="card" style="margin-top:12px;"><div class="card-label">📊 АВТОРАСЧЁТЫ</div>
+      <div class="info-row"><span>💧 Норма воды</span><span id="prof-water-norm">-- мл/день</span></div>
+      <div class="info-row"><span>🔥 Базовый обмен</span><span id="prof-bmr">-- ккал</span></div>
+    </div>
+  </div>
+  <!-- ЗАМЕРЫ ТЕЛА -->
+  <div id="screen-measurements" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('more')">←</button><h1>📏 Замеры тела</h1><span></span></header>
+
+    <div class="card">
+      <div class="card-label">📅 Новый замер</div>
+      <input class="input" type="date" id="meas-date">
+      <div class="meas-grid">
+        <div class="meas-item"><label>💪 Бицепс (см)</label><input class="input" type="number" step="0.1" id="meas-biceps"></div>
+        <div class="meas-item"><label>🦵 Бедро (см)</label><input class="input" type="number" step="0.1" id="meas-thigh"></div>
+        <div class="meas-item"><label>📏 Талия (см)</label><input class="input" type="number" step="0.1" id="meas-waist"></div>
+        <div class="meas-item"><label>🍑 Бёдра (см)</label><input class="input" type="number" step="0.1" id="meas-hips"></div>
+        <div class="meas-item"><label>🦵 Голень (см)</label><input class="input" type="number" step="0.1" id="meas-calf"></div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveMeasurement()">💾 Сохранить замер</button>
+    </div>
+
+    <div class="card"><div class="card-label">📈 ИСТОРИЯ ЗАМЕРОВ</div><div id="meas-history"></div></div>
+  </div>
+  <!-- МЕСЯЧНЫЙ ТЕСТ -->
+  <div id="screen-monthly" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('more')">←</button><h1>📊 Месячный тест</h1><span></span></header>
+
+    <div class="card">
+      <div class="card-label">📅 Новый тест</div>
+      <input class="input" type="date" id="test-date">
+      <div class="meas-grid">
+        <div class="meas-item"><label>💪 Подтягивания (раз)</label><input class="input" type="number" id="test-pullups"></div>
+        <div class="meas-item"><label>🔥 Отжимания (раз)</label><input class="input" type="number" id="test-pushups"></div>
+        <div class="meas-item"><label>🏋️ Приседания (раз)</label><input class="input" type="number" id="test-squats"></div>
+        <div class="meas-item"><label>⏱️ Планка (сек)</label><input class="input" type="number" id="test-plank"></div>
+        <div class="meas-item"><label>🏃 Бег 1км (мин:сек)</label><input class="input" type="text" id="test-run1k" placeholder="5:30"></div>
+        <div class="meas-item"><label>🏃 Бег 5км (мин:сек)</label><input class="input" type="text" id="test-run5k" placeholder="28:00"></div>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="saveMonthlyTest()">💾 Сохранить тест</button>
+    </div>
+
+    <div class="card"><div class="card-label">📈 ИСТОРИЯ ТЕСТОВ</div><div id="test-history"></div></div>
+  </div>
+  <!-- КАЛЕНДАРЬ СТАРТОВ -->
+  <div id="screen-events" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('more')">←</button><h1>📅 Календарь стартов</h1><span></span></header>
+
+    <div class="card">
+      <div class="card-label">➕ НОВЫЙ СТАРТ</div>
+      <input class="input" type="text" id="event-name" placeholder="Название (Забег Белые Ночи)">
+      <input class="input" type="date" id="event-date">
+      <input class="input" type="text" id="event-distance" placeholder="Дистанция (10 км)">
+      <input class="input" type="text" id="event-goal" placeholder="Цель (55:00)">
+      <button class="btn-primary" style="width:100%;" onclick="saveEvent()">💾 Добавить старт</button>
+    </div>
+
+    <div class="card"><div class="card-label">🗓️ МОИ СТАРТЫ</div><div id="events-list"><p class="muted">Нет запланированных стартов</p></div></div>
+  </div>
+
+  <!-- ИМПОРТ -->
+  <div id="screen-import" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('more')">←</button><h1>📥 Импорт из Health</h1><span></span></header>
+
+    <div class="card">
+      <div class="card-label">📤 ЗАГРУЗИТЬ ФАЙЛ</div>
+      <p class="muted" style="margin-bottom:10px;">Экспортируй данные из Apple Health: Профиль → Экспорт → выбери файл export.xml</p>
+      <input type="file" id="health-file" accept=".xml" style="display:none;" onchange="handleHealthImport(event)">
+      <button class="btn-primary" style="width:100%;" onclick="document.getElementById('health-file').click()">📁 Выбрать XML-файл</button>
+    </div>
+
+    <div class="card"><div class="card-label">📊 РЕЗУЛЬТАТ ИМПОРТА</div><div id="import-result"><p class="muted">Файл не загружен</p></div></div>
+  </div>
+  <!-- ЭКРАН ЕЩЁ -->
+  <div id="screen-more" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('today')">←</button><h1>⚙️ Ещё</h1><span></span></header>
+    <div class="menu-list">
+      <div class="menu-item" onclick="switchTab('knee')"><span>🦵</span> Дневник колена <span>›</span></div>
+ <div class="menu-item" onclick="switchTab('measurements')"><span>📏</span> Замеры тела <span>›</span></div>
+<div class="menu-item" onclick="switchTab('monthly')"><span>📊</span> Месячный тест <span>›</span></div>
+  <div class="menu-item" onclick="switchTab('events')"><span>📅</span> Календарь стартов <span>›</span></div>
+<div class="menu-item" onclick="switchTab('import')"><span>📥</span> Импорт из Apple Health <span>›</span></div>
+    </div>
+  </div>
+<!-- ДНЕВНИК КОЛЕНА -->
+  <div id="screen-knee" class="screen" style="display:none;">
+    <header class="header"><button class="back-btn" onclick="switchTab('more')">←</button><h1>🦵 Дневник колена</h1><span></span></header>
+
+    <div class="card"><div class="card-label">📈 БОЛЬ ЗА 30 ДНЕЙ</div>
+      <div style="height:180px;"><canvas id="kneeChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">🦵 СЕГОДНЯ</div>
+      <div class="knee-today-row">
+        <span class="knee-big-value" id="knee-today-val">--/10</span>
+        <span id="knee-today-status"></span>
+      </div>
+      <label class="checkbox-label" style="margin-top:8px;">
+        <input type="checkbox" id="knee-swell-check" onchange="saveKneeSwell()"> 🔴 Отёк
+      </label>
+      <input class="input" id="knee-note" placeholder="📝 Заметка (где болит, что делала)..." onchange="saveKneeNote()">
+    </div>
+
+    <div class="card"><div class="card-label">🏋️ СВЯЗЬ С ТРЕНИРОВКАМИ</div>
+      <div id="knee-training-link"><p class="muted">Загружаю анализ...</p></div>
+    </div>
+  </div>
+  <!-- НАВИГАЦИЯ -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-today" onclick="switchTab('today')">🏠<span>Сегодня</span></button>
+    <button class="nav-btn" id="nav-nutrition" onclick="switchTab('nutrition')">🥗<span>Питание</span></button>
+    <button class="nav-btn" id="nav-workouts" onclick="switchTab('workouts')">🏋️<span>Тренировки</span></button>
+    <button class="nav-btn" id="nav-analytics" onclick="switchTab('analytics')">📊<span>Аналитика</span></button>
+    <button class="nav-btn" id="nav-more" onclick="switchTab('more')">⚙️<span>Ещё</span></button>
+  </nav>
+</div>
+
+<script src="db.js"></script>
+<script src="food-database.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
