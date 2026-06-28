@@ -1,23 +1,35 @@
-// ===== БАЗА ДАННЫХ ATHLETE HUB =====
+// ===== БАЗА ДАННЫХ ДЛЯ КАЖДОГО ПОЛЬЗОВАТЕЛЯ =====
 
-const db = new Dexie('AthleteHub');
+function getUserDB() {
+  var user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  var userId = user ? user.id : 'default';
+  return 'AthleteHub_' + userId;
+}
 
-db.version(3).stores({
-  dailyLogs: 'date',
-  meals: '++id, date',
-  workouts: '++id, date',
-  profile: 'id',
-  measurements: 'date',
-  monthlyTests: 'date',
-  events: '++id'
-});
+var db = null;
 
-// ===== ЕЖЕДНЕВНЫЕ ЗАПИСИ =====
+async function initDB() {
+  var dbName = getUserDB();
+  db = new Dexie(dbName);
+  
+  db.version(1).stores({
+    dailyLogs: 'date',
+    meals: '++id, date',
+    workouts: '++id, date',
+    profile: 'id',
+    measurements: 'date',
+    monthlyTests: 'date',
+    events: '++id'
+  });
+  
+  await db.open();
+  console.log('✅ База: ' + dbName);
+  return await getTodayLog();
+}
 
 async function getTodayLog() {
-  const today = new Date().toISOString().split('T')[0];
-  let log = await db.dailyLogs.get(today);
-  
+  var today = new Date().toISOString().split('T')[0];
+  var log = await db.dailyLogs.get(today);
   if (!log) {
     log = {
       date: today,
@@ -35,12 +47,11 @@ async function getTodayLog() {
     };
     await db.dailyLogs.put(log);
   }
-  
   return log;
 }
 
 async function updateTodayLog(field, value) {
-  const today = new Date().toISOString().split('T')[0];
+  var today = new Date().toISOString().split('T')[0];
   await db.dailyLogs.update(today, { [field]: value });
 }
 
@@ -49,49 +60,40 @@ async function saveTodayLog(log) {
 }
 
 async function getLogsRange(daysBack) {
-  const today = new Date();
-  const startDate = new Date(today);
+  var today = new Date();
+  var startDate = new Date(today);
   startDate.setDate(startDate.getDate() - (daysBack || 30));
-  
-  const startStr = startDate.toISOString().split('T')[0];
-  const todayStr = today.toISOString().split('T')[0];
-  
   return await db.dailyLogs
     .where('date')
-    .between(startStr, todayStr, true, true)
+    .between(startDate.toISOString().split('T')[0], today.toISOString().split('T')[0], true, true)
     .reverse()
     .toArray();
 }
 
-// ===== ПРОФИЛЬ =====
-
 async function getProfile() {
-  let p = await db.profile.get(1);
-  
+  var p = await db.profile.get(1);
   if (!p) {
     p = {
       id: 1,
+      name: '',
+      age: null,
+      gender: 'female',
+      sport: 'sambo',
       weight: null,
       height: null,
       goalWeight: null,
       goal: 'support',
-      gender: 'female',
-      age: null,
       kneeIssue: true,
-      city: 'Nizhny Tagil',
-      waterNorm: null
+      city: 'Nizhny Tagil'
     };
     await db.profile.put(p);
   }
-  
   return p;
 }
 
 async function updateProfile(field, value) {
   await db.profile.update(1, { [field]: value });
 }
-
-// ===== ПИТАНИЕ =====
 
 async function addMeal(meal) {
   return await db.meals.add({
@@ -102,11 +104,8 @@ async function addMeal(meal) {
 }
 
 async function getTodayMeals() {
-  const today = new Date().toISOString().split('T')[0];
-  return await db.meals.where('date').equals(today).toArray();
+  return await db.meals.where('date').equals(new Date().toISOString().split('T')[0]).toArray();
 }
-
-// ===== ТРЕНИРОВКИ =====
 
 async function addWorkout(workout) {
   return await db.workouts.add({
@@ -117,25 +116,7 @@ async function addWorkout(workout) {
 }
 
 async function getTodayWorkouts() {
-  const today = new Date().toISOString().split('T')[0];
-  return await db.workouts.where('date').equals(today).toArray();
+  return await db.workouts.where('date').equals(new Date().toISOString().split('T')[0]).toArray();
 }
 
-// ===== ИНИЦИАЛИЗАЦИЯ =====
-
-async function initDB() {
-  try {
-    await db.open();
-    console.log('✅ База данных готова');
-    const log = await getTodayLog();
-    console.log('📅 Запись за сегодня:', log);
-    return log;
-  } catch (error) {
-    console.error('❌ Ошибка базы данных:', error);
-    throw error;
-  }
-}
-
-console.log('📦 db.js загружен');
-
-
+console.log('📦 db.js готов (мульти-пользователь)');

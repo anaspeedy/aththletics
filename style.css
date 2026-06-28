@@ -1,4 +1,3 @@
-
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
@@ -46,19 +45,20 @@ body {
 
 .knee-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .knee-value { font-size: 22px; font-weight: 700; }
-.knee-status { font-size: 13px; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
+.knee-status {  font-size: 13px; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
 
 .muted { color: #666; font-size: 13px; }
 
 .btn-row { display: flex; gap: 8px; margin-bottom: 10px; }
 .btn-primary, .btn-secondary { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: 0.15s; }
-.btn-primary { background: #6C5CE7; color: #fff; }
+.btn-primary { background: #1a1a1a; color: #fff; }
 .btn-secondary { background: #1A1A1A; color: #fff; border: 1px solid #2A2A2A; }
 .btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
 
 .input { width: 100%; background: #111; border: 1px solid #2A2A2A; border-radius: 10px; padding: 10px; color: #fff; font-size: 13px; font-family: inherit; margin-bottom: 8px; outline: none; }
+.input:focus { border-color: #6C5CE7; }
+select.input { appearance: none; }
 
-input:focus { border-color: #6C5CE7; }
 .btn-sm { background: #6C5CE7; color: #fff; border: none; padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
 .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid #2A2A2A; display: flex; justify-content: space-around; padding: 6px 6px 22px; z-index: 100; }
@@ -71,15 +71,13 @@ input:focus { border-color: #6C5CE7; }
 .modal { background: #1A1A1A; width: 100%; max-width: 440px; border-radius: 20px 20px 0 0; padding: 20px; animation: slideUp 0.25s ease; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .modal h3 { font-size: 17px; margin-bottom: 14px; }
-.modal .input { margin-bottom: 10px; }
-.modal .btn-primary { width: 100%; }
 
 .form-group { margin-bottom: 12px; }
 .form-label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; text-transform: uppercase; }
 .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 .checkbox-label input { width: 18px; height: 18px; accent-color: #6C5CE7; }
 .goal-selector { display: flex; gap: 6px; }
-.goal-btn { flex: 1; padding: 10px 6px; border-radius: 10px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; font-weight: 600; cursor: pointer; transition: 0.15s; font-family: inherit; text-align: center; }
+.goal-btn { flex: 1; padding: 10px 6px; border-radius: 10px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; text-align: center; }
 .goal-btn.active { border-color: #6C5CE7; background: #1A1525; color: #A78BFA; }
 .info-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #1F1F1F; }
 .info-row:last-child { border-bottom: none; }
@@ -97,7 +95,7 @@ input:focus { border-color: #6C5CE7; }
 .meal-delete { float: right; background: none; border: none; color: #F87171; font-size: 16px; cursor: pointer; }
 
 .week-selector { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0; }
-.week-day-btn { flex: 1; min-width: 44px; padding: 8px 4px; border-radius: 8px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; cursor: pointer; text-align: center; font-family: inherit; transition: 0.15s; }
+.week-day-btn { flex: 1; min-width: 44px; padding: 8px 4px; border-radius: 8px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; cursor: pointer; text-align: center; font-family: inherit; }
 .week-day-btn.active { border-color: #6C5CE7; background: #1A1525; color: #A78BFA; }
 .week-day-btn.today { border-color: #4DA8DA; color: #7AB8E0; }
 .week-day-btn.rest { border-color: #555; color: #555; text-decoration: line-through; }
@@ -105,24 +103,16 @@ input:focus { border-color: #6C5CE7; }
 .workout-block { background: #111; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #222; }
 .workout-block.skipped { opacity: 0.4; }
 .workout-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-
-workout-num { color: #A78BFA; font-weight: 600; font-size: 14px; }
-
-.type-select { background: #0A0A0A; border: 1px solid #2A2A2A; border-radius: 8px; padding: 8px; color: #fff; font-size: 13px; font-family: inherit; width: 100%; margin-bottom: 8px; }
-
+.workout-num { color: #A78BFA; font-weight: 600; font-size: 14px; }
 .type-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-.type-tag { padding: 5px 10px; border-radius: 14px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; cursor: pointer; font-family: inherit; transition: 0.15s; }
+.type-tag { padding: 5px 10px; border-radius: 14px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 11px; cursor: pointer; font-family: inherit; }
 .type-tag.selected { border-color: #A78BFA; background: #1A1525; color: #A78BFA; }
-
 .run-fields { display: flex; gap: 6px; margin-top: 6px; }
 .run-fields input { flex: 1; background: #0A0A0A; border: 1px solid #1B4F8A; border-radius: 6px; padding: 8px; color: #7AB8E0; font-size: 12px; font-family: inherit; text-align: center; }
-.run-fields input::placeholder { color: #3A6A9A; }
-
 .exercise-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 12px; }
 .exercise-row input { background: #0A0A0A; border: 1px solid #222; border-radius: 6px; padding: 6px; color: #fff; font-size: 11px; font-family: inherit; }
-.exercise-row input.ex-name { flex: 2.5; }
-.exercise-row input.ex-sets, .exercise-row input.ex-reps, .exercise-row input.ex-weight { flex: 1; text-align: center; }
-
+.ex-name { flex: 2.5; }
+.ex-sets, .ex-reps, .ex-weight { flex: 1; text-align: center; }
 .add-ex-btn { background: none; border: 1px dashed #333; color: #666; padding: 8px; border-radius: 8px; width: 100%; font-size: 12px; cursor: pointer; font-family: inherit; margin-top: 6px; }
 .feeling-row { display: flex; gap: 3px; margin-top: 8px; flex-wrap: wrap; }
 .feeling-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #222; background: #0A0A0A; color: #666; font-size: 11px; cursor: pointer; font-family: inherit; }
@@ -136,41 +126,106 @@ workout-num { color: #A78BFA; font-weight: 600; font-size: 14px; }
 .progress-ex { background: #111; border-radius: 8px; padding: 10px; margin-bottom: 6px; border: 1px solid #222; }
 .progress-ex-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 .progress-ex-detail { font-size: 11px; color: #888; }
-#weightChart {
-  max-height: 200px !important;
-  width: 100% !important;
-}
 
-#screen-analytics {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-/* Ещё */
 .menu-list { display: flex; flex-direction: column; gap: 4px; }
-.menu-item { background: #1A1A1A; padding: 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.15s; border: 1px solid #2A2A2A; font-size: 15px; }
+.menu-item { background: #1A1A1A; padding: 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; border: 1px solid #2A2A2A; font-size: 15px; }
 .menu-item:active { background: #222; }
 .menu-item span:last-child { margin-left: auto; color: #666; font-size: 18px; }
 
-/* Колено */
 .knee-today-row { display: flex; align-items: center; gap: 12px; }
 .knee-big-value { font-size: 36px; font-weight: 700; }
-#kneeChart { max-height: 180px !important; width: 100% !important; }
+#kneeChart, #weightChart { max-height: 200px !important; width: 100% !important; }
+
 .meas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .meas-item { margin-bottom: 8px; }
 .meas-item label { font-size: 11px; color: #888; display: block; margin-bottom: 2px; }
-
 .meas-history-item { background: #111; border-radius: 8px; padding: 10px; margin-bottom: 6px; border: 1px solid #222; }
 .meas-history-date { font-size: 12px; color: #A78BFA; font-weight: 600; margin-bottom: 4px; }
 .meas-history-vals { font-size: 11px; color: #888; display: flex; flex-wrap: wrap; gap: 8px; }
-/* Старты */
 .event-card { background: #111; border-radius: 10px; padding: 12px; margin-bottom: 8px; border: 1px solid #222; }
 .event-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
 .event-info { font-size: 12px; color: #888; }
 .event-countdown { font-size: 13px; color: #A78BFA; font-weight: 600; margin-top: 4px; }
 .event-delete { float: right; background: none; border: none; color: #F87171; font-size: 16px; cursor: pointer; }
-/* Погода */
-#weather-card { background: linear-gradient(135deg, #0D1B2A, #1A1A1A); border-color: #1B4F8A; }
-/* Вкладки питания */
 .meal-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-.meal-tab { flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 12px; cursor: pointer; font-family: inherit; text-align: center; transition: 0.15s; }
+.meal-tab { flex: 1; padding: 8px 6px; border-radius: 8px; border: 1px solid #2A2A2A; background: #111; color: #888; font-size: 12px; cursor: pointer; font-family: inherit; text-align: center; }
 .meal-tab.active { border-color: #6C5CE7; background: #1A1525; color: #A78BFA; }
+#weather-card { background: linear-gradient(135deg, #0D1B2A, #1A1A1A); border-color: #1B4F8A; }
+#profile-photo-container { transition: 0.2s; border: 2px solid #2A2A2A; }
+#profile-photo-container:active { border-color: #6C5CE7; }
+#modal-save {
+  background: #4ADE80 !important;
+  color: white !important;
+  font-weight: 700 !important;
+  border: none !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+  width: 100% !important;
+}
+
+/* Макро-бары на главной */
+.macro-bar-item {
+  margin-bottom: 10px;
+}
+.macro-bar-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.macro-bar-header span:first-child {
+  color: #888;
+}
+.macro-bar-header span:last-child {
+  color: #A78BFA;
+  font-weight: 600;
+}
+.macro-bar {
+  background: #111;
+  border-radius: 8px;
+  height: 8px;
+  overflow: hidden;
+}
+.macro-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  background: #6C5CE7;
+  transition: width 0.4s ease;
+}
+.macro-bar-fill.protein {
+  background: #4ADE80;
+}
+.macro-bar-fill.carbs {
+  background: #F59E0B;
+}
+.macro-bar-fill.fat {
+  background: #EF4444;
+}
+#meal-save-btn {
+  background: #6C5CE7 !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  font-size: 15px !important;
+}
+
+.modal .btn-primary {
+  background: #4ADE80 !important;
+  color: #000 !important;
+  font-weight: 700 !important;
+  border: none !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+  width: 100% !important;
+}
+#screen-nutrition .btn-primary {
+  background: #6C5CE7 !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  padding: 14px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  font-size: 15px !important;
+}
